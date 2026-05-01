@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../providers/tracker_provider.dart';
 
-// Step 1: Change ConsumerWidget → ConsumerStatefulWidget
 class TrackerScreen extends ConsumerStatefulWidget {
   const TrackerScreen({super.key});
 
@@ -11,15 +10,12 @@ class TrackerScreen extends ConsumerStatefulWidget {
   ConsumerState<TrackerScreen> createState() => _TrackerScreenState();
 }
 
-// Step 2: Change State<> → ConsumerState<>
 class _TrackerScreenState extends ConsumerState<TrackerScreen> {
-  // Step 3: mapController lives here now — survives rebuilds
   GoogleMapController? _mapController;
 
   @override
   void initState() {
     super.initState();
-    // Step 4: Call initialise() once when screen first loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(trackerProvider.notifier).initialise();
     });
@@ -44,7 +40,6 @@ class _TrackerScreenState extends ConsumerState<TrackerScreen> {
         );
       }
 
-      // Follow location while recording
       if (next.isRecording &&
           next.lastKnownLocation != null &&
           previous?.lastKnownLocation != next.lastKnownLocation) {
@@ -53,14 +48,11 @@ class _TrackerScreenState extends ConsumerState<TrackerScreen> {
         );
       }
 
-      // ADD: success toast
       if (next.snapshotSaved && previous?.snapshotSaved == false) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Snapshot saved to gallery ✅')),
         );
       }
-
-      // ADD: error toast
       if (next.errorMessage != null &&
           previous?.errorMessage != next.errorMessage) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -115,9 +107,7 @@ class _TrackerScreenState extends ConsumerState<TrackerScreen> {
                 children: [
                   FloatingActionButton(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        50,
-                      ), // any value you want
+                      borderRadius: BorderRadius.circular(50),
                     ),
                     heroTag: 'record',
                     backgroundColor: tracker.isRecording
@@ -126,7 +116,7 @@ class _TrackerScreenState extends ConsumerState<TrackerScreen> {
                     onPressed: () async {
                       if (tracker.isRecording) {
                         final image = await _mapController?.takeSnapshot();
-                        await notifier.saveSnapshot(image); // ADD
+                        await notifier.saveSnapshot(image);
                       }
                       notifier.toggleRecording();
                     },
@@ -136,9 +126,7 @@ class _TrackerScreenState extends ConsumerState<TrackerScreen> {
                   ),
                   FloatingActionButton(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        50,
-                      ), // any value you want
+                      borderRadius: BorderRadius.circular(50),
                     ),
                     heroTag: 'marker',
                     backgroundColor: const Color(0xFF6A6B6E),

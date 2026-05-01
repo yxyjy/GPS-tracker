@@ -19,29 +19,12 @@ class GeolocatorService {
     return Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 3, // Initial filter: only updates every 3 meters
+        distanceFilter: 3,
       ),
     );
   }
 
-  // bool isValidMovement(Position pos, LatLng? lastPoint) {
-  //   // Requirement: Data Integrity / Filtering outliers
-  //   if (pos.accuracy > 20) return false; // Ignore accuracy worse than 20m
-
-  //   if (lastPoint != null) {
-  //     double distance = Geolocator.distanceBetween(
-  //       lastPoint.latitude,
-  //       lastPoint.longitude,
-  //       pos.latitude,
-  //       pos.longitude,
-  //     );
-  //     return distance > 2.0; // Filter out GPS "jitter" while standing still
-  //   }
-  //   return true;
-  // }
-
   bool isValidMovement(Position pos, LatLng? lastPoint) {
-    // In debug mode, only filter impossible jumps — skip accuracy + jitter checks
     const isDebug = bool.fromEnvironment('dart.vm.product') == false;
 
     if (!isDebug && pos.accuracy > 20) return false;
@@ -53,7 +36,6 @@ class GeolocatorService {
         pos.latitude,
         pos.longitude,
       );
-      // Relax to 0.5m in debug so fake GPS static pins still register
       return distance > (isDebug ? 0.5 : 2.0);
     }
     return true;

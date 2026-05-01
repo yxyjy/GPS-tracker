@@ -17,14 +17,6 @@ class GPSTrackerApp extends StatelessWidget {
       title: 'GPS Path Tracker',
       debugShowCheckedModeBanner: false,
 
-      // Use Material 3 for a modern look
-      // theme: ThemeData(
-      //   useMaterial3: true,
-      //   colorSchemeSeed: Colors.blueAccent,
-      //   brightness: Brightness.light,
-      // ),
-
-      // Points to your UI layer in presentation/screens/
       home: const TrackerScreen(),
     );
   }

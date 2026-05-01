@@ -26,24 +26,20 @@ class TrackerNotifier extends Notifier<TrackerState> {
       state = state.copyWith(errorMessage: 'Location permission denied.');
     }
 
-    // Storage permission — needed to save to gallery
     final deviceInfo = await DeviceInfoPlugin().androidInfo;
     final sdkInt = deviceInfo.version.sdkInt;
 
     if (sdkInt >= 33) {
-      // Android 13+ uses READ_MEDIA_IMAGES
       final photosPermission = await Permission.photos.request();
       if (!photosPermission.isGranted) {
         state = state.copyWith(errorMessage: 'Photos permission denied.');
       }
     } else if (sdkInt < 29) {
-      // Android 9 and below needs legacy storage
       final storagePermission = await Permission.storage.request();
       if (!storagePermission.isGranted) {
         state = state.copyWith(errorMessage: 'Storage permission denied.');
       }
     }
-    // Android 10–12 (SDK 29–32): no permission needed to write to gallery
   }
 
   void toggleRecording() {
@@ -97,10 +93,6 @@ class TrackerNotifier extends Notifier<TrackerState> {
         androidRelativePath: 'Pictures/GPS Tracker',
         skipIfExists: false,
       );
-
-      // Log the actual result to debug
-      print('SaverGallery result: $result');
-      print('isSuccess: ${result.isSuccess}');
 
       if (result.isSuccess) {
         state = state.copyWith(snapshotSaved: true);
